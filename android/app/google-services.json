@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "466200242591",
+    "project_id": "todoapp-gubaldo-dev",
+    "storage_bucket": "todoapp-gubaldo-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:466200242591:android:09be4c782994156d5375aa",
+        "android_client_info": {
+          "package_name": "com.todoapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWKsw1hJPQvPf5lLMxjYjF0p0KqT-swAA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

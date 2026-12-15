@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "main": "index.js",
   "dependencies": {
+    "@react-native-firebase/app": "^27.2.0",
+    "@react-native-firebase/auth": "^27.2.0",
+    "@react-native-firebase/firestore": "^27.2.0",
+    "@react-native-firebase/messaging": "^27.2.0",
     "expo": "~58.1.2",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
@@ -17,7 +21,15 @@
     "start": "expo start --dev-client",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test:rules": "jest --runInBand --env=node tests/firestore.rules.test.js"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@types/react": "~19.3.0",
+    "firebase": "^13.5.0",
+    "jest": "^30.5.2",
+    "typescript": "~6.0.3"
+  }
 }

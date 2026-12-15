@@ -6,6 +6,7 @@ buildscript {
     mavenCentral()
   }
   dependencies {
+    classpath("com.google.gms:google-services:4.4.4")
     classpath('com.android.tools.build:gradle')
     classpath('com.facebook.react:react-native-gradle-plugin')
     def kotlinVersion = findProperty('android.kotlinVersion')
@@ -23,3 +24,10 @@ allprojects {
 
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"
+
+// RNFirebase v27 defaults to Firebase Android BoM 35.x (Kotlin 2.4 metadata).
+// Expo SDK 58 / RN 0.88 template uses Kotlin 2.2.x, so pin BoM to 34.19.0.
+// Remove this override once the cohort Kotlin version is >= 2.4.0.
+project.ext {
+  set('react-native', [versions: [firebase: [bom: '34.19.0']]])
+}
