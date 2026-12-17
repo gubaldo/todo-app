@@ -1,58 +1,36 @@
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, SafeAreaView, StyleSheet } from "react-native";
-import { AuthUser, subscribeToAuthChanges } from "./src/services/authService";
-import { HomeScreen } from "./src/screens/HomeScreen";
-import { SignInScreen } from "./src/screens/SignInScreen";
-import { SignUpScreen } from "./src/screens/SignUpScreen";
+import React, { useState } from "react";
+import { ActivityIndicator, SafeAreaView } from "react-native";
+import { AppProviders } from "./src/providers/AppProviders";
+import { useAuthSession } from "./src/contexts/AuthSessionContext";
+import { TodoScreen } from "./src/screens/TodoScreen";
+import { SignInScreen } from "./src/screens/SignInScreen"; // your M06 screen name/props
+import { SignUpScreen } from "./src/screens/SignUpScreen"; // your M06 screen name/props
 
-type AuthScreen = "signIn" | "signUp";
-
-export default function App() {
-  const [initializing, setInitializing] = useState(true);
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [authScreen, setAuthScreen] = useState<AuthScreen>("signIn");
-
-  useEffect(() => {
-    const unsubscribe = subscribeToAuthChanges((nextUser) => {
-      setUser(nextUser);
-      setInitializing(false);
-    });
-    return unsubscribe;
-  }, []);
+function Root(): React.JSX.Element {
+  const { user, initializing } = useAuthSession();
+  const [authScreen, setAuthScreen] = useState<"signIn" | "signUp">("signIn");
 
   if (initializing) {
     return (
-      <SafeAreaView style={styles.centered}>
-        <ActivityIndicator size="large" />
+      <SafeAreaView style={{ flex: 1, justifyContent: "center" }}>
+        <ActivityIndicator />
       </SafeAreaView>
     );
   }
 
-  if (user) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <HomeScreen email={user.email} uid={user.uid} />
-      </SafeAreaView>
-    );
-  }
+  if (user) return <TodoScreen />;
 
-  return (
-    <SafeAreaView style={styles.container}>
-      {authScreen === "signIn" ? (
-        <SignInScreen onGoToSignUp={() => setAuthScreen("signUp")} />
-      ) : (
-        <SignUpScreen onGoToSignIn={() => setAuthScreen("signIn")} />
-      )}
-    </SafeAreaView>
+  return authScreen === "signIn" ? (
+    <SignInScreen onGoToSignUp={() => setAuthScreen("signUp")} />
+  ) : (
+    <SignUpScreen onGoToSignIn={() => setAuthScreen("signIn")} />
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  centered: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#fff",
-  },
-});
+export default function App(): React.JSX.Element {
+  return (
+    <AppProviders>
+      <Root />
+    </AppProviders>
+  );
+}
