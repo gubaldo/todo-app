@@ -17,6 +17,7 @@ import {
   useUpdateTodoMutation,
 } from "../hooks/useTodos";
 import { useTodoFilter, useTodoUiActions } from "../stores/todoUiStore";
+import { setSimulateTodoWriteFailure } from "../services/todoService";
 
 export function TodoScreen(): React.JSX.Element {
   const { user, signOut } = useAuthSession();
@@ -72,6 +73,20 @@ export function TodoScreen(): React.JSX.Element {
     }
   };
 
+  const [shouldThrow, setShouldThrow] = useState(false);
+
+  const [simulateFailure, setSimulateFailure] = useState(false);
+
+  const toggleFailure = () => {
+    const next = !simulateFailure;
+    setSimulateFailure(next);
+    setSimulateTodoWriteFailure(next);
+  };
+
+  if (shouldThrow) {
+    throw new Error("Demo render error");
+  }
+
   return (
     <SafeAreaView
       style={{
@@ -92,6 +107,18 @@ export function TodoScreen(): React.JSX.Element {
       <Text style={{ color: theme === "dark" ? "#ddd" : "#333" }}>
         Signed in as {user?.email ?? ownerId}
       </Text>
+      <View style={{ marginVertical: 8 }}>
+        <Button
+          title="Throw render error (dev)"
+          onPress={() => setShouldThrow(true)}
+        />
+        <Button
+          title={
+            simulateFailure ? "Simulated failure: ON" : "Simulated failure: OFF"
+          }
+          onPress={toggleFailure}
+        />
+      </View>
       <View style={{ flexDirection: "row", gap: 8, marginVertical: 8 }}>
         <Button title={`Theme: ${theme}`} onPress={toggleTheme} />
         <Button title="Sign out" onPress={() => void signOut()} />

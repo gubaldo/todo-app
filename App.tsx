@@ -5,6 +5,7 @@ import { useAuthSession } from "./src/contexts/AuthSessionContext";
 import { TodoScreen } from "./src/screens/TodoScreen";
 import { SignInScreen } from "./src/screens/SignInScreen"; // your M06 screen name/props
 import { SignUpScreen } from "./src/screens/SignUpScreen"; // your M06 screen name/props
+import { AppErrorBoundary } from "./src/components/AppErrorBoundary";
 
 function Root(): React.JSX.Element {
   const { user, initializing } = useAuthSession();
@@ -18,7 +19,15 @@ function Root(): React.JSX.Element {
     );
   }
 
-  if (user) return <TodoScreen />;
+  // if (user) return <TodoScreen />;
+
+  if (user) {
+    return (
+      <AppErrorBoundary>
+        <TodoScreen />
+      </AppErrorBoundary>
+    );
+  }
 
   return authScreen === "signIn" ? (
     <SignInScreen onGoToSignUp={() => setAuthScreen("signUp")} />
