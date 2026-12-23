@@ -5,6 +5,7 @@ import {
   doc,
   getDocs,
   getFirestore,
+  onSnapshot,
   query,
   serverTimestamp,
   updateDoc,
@@ -28,6 +29,8 @@ type TodoWriteFailureSimulation = {
 };
 
 const writeFailureSimulation: TodoWriteFailureSimulation = { enabled: false };
+
+export type TodosSnapshotListener = () => void;
 
 export function setSimulateTodoWriteFailure(enabled: boolean): void {
   writeFailureSimulation.enabled = enabled;
@@ -106,4 +109,33 @@ export async function deleteTodo(id: string): Promise<void> {
   const todoId = z.string().min(1).parse(id);
   maybeThrowSimulatedWriteFailure("delete");
   await deleteDoc(doc(db, "todos", todoId));
+}
+
+export type TodosSyncMeta = {
+  hasPendingWrites: boolean;
+  fromCache: boolean;
+};
+
+export function subscribeToTodos(
+  ownerId: string,
+  onTodos: (todos: Todo[], meta: TodosSyncMeta) => void,
+  onError: (error: Error) => void,
+): TodosSnapshotListener {
+  const db = getFirestore();
+  const q = query(collection(db, "todos"), where("ownerId", "==", ownerId));
+
+  return onSnapshot(
+    q,
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      const todos = snapshot.docs
+        .map((d) => mapTodoDoc(d.id, d.data() as Record<string, unknown>))
+        .sort((a, b) => b.createdAt - a.createdAt);
+      onTodos(todos, {
+        hasPendingWrites: snapshot.metadata.hasPendingWrites,
+        fromCache: snapshot.metadata.fromCache,
+      });
+    },
+    onError,
+  );
 }

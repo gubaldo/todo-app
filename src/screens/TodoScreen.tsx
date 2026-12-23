@@ -18,12 +18,14 @@ import {
 } from "../hooks/useTodos";
 import { useTodoFilter, useTodoUiActions } from "../stores/todoUiStore";
 import { setSimulateTodoWriteFailure } from "../services/todoService";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 
 export function TodoScreen(): React.JSX.Element {
   const { user, signOut } = useAuthSession();
   const { theme, toggleTheme } = useTheme();
   const ownerId = user?.uid ?? "";
   const todosQuery = useTodosQuery(ownerId);
+  const { syncMeta } = todosQuery;
   const createTodo = useCreateTodoMutation(ownerId);
   const updateTodo = useUpdateTodoMutation(ownerId);
   const deleteTodo = useDeleteTodoMutation(ownerId);
@@ -87,6 +89,9 @@ export function TodoScreen(): React.JSX.Element {
     throw new Error("Demo render error");
   }
 
+  const { isConnected, isInternetReachable } = useNetworkStatus();
+  const offline = isConnected === false || isInternetReachable === false;
+
   return (
     <SafeAreaView
       style={{
@@ -95,6 +100,9 @@ export function TodoScreen(): React.JSX.Element {
         backgroundColor: theme === "dark" ? "#111" : "#fff",
       }}
     >
+      <View>
+        <Text>{offline ? "Offline" : "Online"}</Text>
+      </View>
       <Text
         style={{
           fontSize: 24,
@@ -106,6 +114,9 @@ export function TodoScreen(): React.JSX.Element {
       </Text>
       <Text style={{ color: theme === "dark" ? "#ddd" : "#333" }}>
         Signed in as {user?.email ?? ownerId}
+      </Text>
+      <Text style={{ color: theme === "dark" ? "#ddd" : "#333" }}>
+        {syncMeta.hasPendingWrites ? "Pending sync…" : "Synced"}
       </Text>
       <View style={{ marginVertical: 8 }}>
         <Button

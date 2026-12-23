@@ -1,8 +1,11 @@
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createTodo,
   deleteTodo,
   listTodos,
+  subscribeToTodos,
+  TodosSyncMeta,
   updateTodo,
 } from "../services/todoService";
 import type {
@@ -14,11 +17,33 @@ import type {
 export const todosQueryKey = (ownerId: string) => ["todos", ownerId] as const;
 
 export function useTodosQuery(ownerId: string | undefined) {
-  return useQuery({
+  const queryClient = useQueryClient();
+
+  const todosQuery = useQuery({
     queryKey: todosQueryKey(ownerId ?? "missing-owner"),
     queryFn: () => listTodos(ownerId as string),
     enabled: Boolean(ownerId),
   });
+
+  const [syncMeta, setSyncMeta] = useState<TodosSyncMeta>({
+    hasPendingWrites: false,
+    fromCache: false,
+  });
+
+  useEffect(() => {
+    if (!ownerId) return;
+    const unsubscribe = subscribeToTodos(
+      ownerId,
+      (todos, meta) => {
+        queryClient.setQueryData(todosQueryKey(ownerId), todos);
+        setSyncMeta(meta);
+      },
+      (error) => console.error("todos snapshot error", error),
+    );
+    return () => unsubscribe();
+  }, [ownerId, queryClient]);
+
+  return { ...todosQuery, syncMeta };
 }
 
 export function useCreateTodoMutation(ownerId: string) {
